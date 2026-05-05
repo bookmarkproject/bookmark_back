@@ -1,5 +1,8 @@
 package com.example.bookmarkback.auth.controller;
 
+import static com.example.bookmarkback.auth.constant.AuthConstant.*;
+
+import com.example.bookmarkback.auth.constant.AuthConstant;
 import com.example.bookmarkback.auth.dto.ChangePasswordRequest;
 import com.example.bookmarkback.auth.dto.FindEmailRequest;
 import com.example.bookmarkback.auth.dto.LoginRequest;
@@ -49,10 +52,10 @@ public class AuthController {
     private static HttpHeaders setHeaderWithRefreshTokenCookie(MemberResponse memberResponse) {
         ResponseCookie cookie = ResponseCookie.from("refreshToken", memberResponse.refreshToken())
                 .httpOnly(true)
-                .secure(false)
+                .secure(COOKIE_SECURE_OPTION)
                 .path("/")
-                .sameSite("LAX")
-                .maxAge(60 * 60 * 24 * 14)
+                .sameSite(COOKIE_SAME_SITE)
+                .maxAge(REFRESH_TOKEN_TTL)
                 .build();
 
         HttpHeaders headers = new HttpHeaders();
