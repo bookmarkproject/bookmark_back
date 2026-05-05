@@ -10,7 +10,12 @@ import com.example.bookmarkback.auth.service.AuthService;
 import com.example.bookmarkback.member.dto.MemberResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -38,7 +43,21 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<MemberResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
         MemberResponse memberResponse = authService.login(loginRequest);
-        return ResponseEntity.ok(memberResponse);
+        return new ResponseEntity<>(memberResponse, setHeaderWithRefreshTokenCookie(memberResponse), HttpStatus.OK);
+    }
+
+    private static HttpHeaders setHeaderWithRefreshTokenCookie(MemberResponse memberResponse) {
+        ResponseCookie cookie = ResponseCookie.from("refreshToken", memberResponse.refreshToken())
+                .httpOnly(true)
+                .secure(false)
+                .path("/")
+                .sameSite("LAX")
+                .maxAge(60 * 60 * 24 * 14)
+                .build();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.SET_COOKIE, cookie.toString());
+        return headers;
     }
 
     @PostMapping("/find/email")
@@ -60,9 +79,14 @@ public class AuthController {
     }
 
     @PostMapping("/refresh/token")
-    public ResponseEntity<RefreshTokenResponse> refreshToken(
-            @Valid @RequestBody RefreshTokenRequest refreshTokenRequest) {
-        RefreshTokenResponse response = authService.refreshToken(refreshTokenRequest);
+//    public ResponseEntity<RefreshTokenResponse> refreshToken(
+//            @Valid @RequestBody RefreshTokenRequest refreshTokenRequest) {
+//
+//        RefreshTokenResponse response = authService.refreshToken(refreshTokenRequest);
+//        return ResponseEntity.ok(response);
+//    }
+    public ResponseEntity<RefreshTokenResponse> refreshToken(@CookieValue(name = "refreshToken") String refreshToken) {
+        RefreshTokenResponse response = authService.refreshToken(refreshToken);
         return ResponseEntity.ok(response);
     }
 }

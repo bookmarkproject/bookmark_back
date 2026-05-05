@@ -119,8 +119,7 @@ public class AuthService {
     }
 
     @Transactional
-    public RefreshTokenResponse refreshToken(@Valid RefreshTokenRequest refreshTokenRequest) {
-        String refreshToken = refreshTokenRequest.refreshToken();
+    public RefreshTokenResponse refreshToken(String refreshToken) {
         RefreshToken foundToken = refreshTokenRepository.findByToken(refreshToken).
                 orElseThrow(() -> new BadRequestException("RefreshToken이 존재하지 않습니다."));
         if (foundToken.getExpiredAt().isBefore(LocalDateTime.now())) {
