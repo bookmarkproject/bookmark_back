@@ -46,11 +46,13 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<MemberResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
         MemberResponse memberResponse = authService.login(loginRequest);
-        return new ResponseEntity<>(memberResponse, setHeaderWithRefreshTokenCookie(memberResponse), HttpStatus.OK);
+        return new ResponseEntity<>(memberResponse,
+                setHeaderWithRefreshTokenCookie(memberResponse.refreshToken()),
+                HttpStatus.OK);
     }
 
-    private static HttpHeaders setHeaderWithRefreshTokenCookie(MemberResponse memberResponse) {
-        ResponseCookie cookie = ResponseCookie.from("refreshToken", memberResponse.refreshToken())
+    private static HttpHeaders setHeaderWithRefreshTokenCookie(String token) {
+        ResponseCookie cookie = ResponseCookie.from("refreshToken", token)
                 .httpOnly(true)
                 .secure(COOKIE_SECURE_OPTION)
                 .path("/")
@@ -90,6 +92,8 @@ public class AuthController {
 //    }
     public ResponseEntity<RefreshTokenResponse> refreshToken(@CookieValue(name = "refreshToken") String refreshToken) {
         RefreshTokenResponse response = authService.refreshToken(refreshToken);
-        return ResponseEntity.ok(response);
+        return new ResponseEntity<>(response,
+                setHeaderWithRefreshTokenCookie(response.refreshToken()),
+                HttpStatus.OK);
     }
 }
