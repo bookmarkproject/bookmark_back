@@ -36,3 +36,4 @@ out/
 
 ### VS Code ###
 .vscode/
+/k6/book_record_test.js
