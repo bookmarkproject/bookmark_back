@@ -32,7 +32,7 @@ public class BookRecordService {
     public List<BookRecordResponse> getMyBookRecord(MemberAuth memberAuth) {
         List<BookRecordResponse> bookRecordResponses = new ArrayList<>();
 
-        List<BookRecord> bookRecords = bookRecordRepository.findByMemberId(memberAuth.memberId());
+        List<BookRecord> bookRecords = bookRecordRepository.findByMemberIdWithBook(memberAuth.memberId());
         for (BookRecord bookRecord : bookRecords) {
             bookRecordResponses.add(BookRecordResponse.response(
                     BookResponse.response(bookRecord.getBook()), bookRecord));
