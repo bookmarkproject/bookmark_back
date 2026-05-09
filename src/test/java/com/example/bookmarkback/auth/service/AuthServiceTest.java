@@ -294,8 +294,7 @@ class AuthServiceTest {
         LoginRequest loginRequest = LoginRequest.builder().email("kkk@gmail.com").password("afkak21@!#2gr").build();
         MemberResponse loginedMember = authService.login(loginRequest);
 
-        RefreshTokenResponse response = authService.refreshToken(
-                RefreshTokenRequest.builder().refreshToken(loginedMember.refreshToken()).build());
+        RefreshTokenResponse response = authService.refreshToken(loginedMember.refreshToken());
 
         assertThat(response.accessToken()).isNotNull();
         assertThat(response.refreshToken()).isNotNull();
@@ -308,7 +307,7 @@ class AuthServiceTest {
         saveEmailVerification(signupRequest.email(), true);
         authService.signup(signupRequest);
 
-        assertThatThrownBy(() -> authService.refreshToken(RefreshTokenRequest.builder().refreshToken("aaa").build()))
+        assertThatThrownBy(() -> authService.refreshToken("aaa"))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessage("RefreshToken이 존재하지 않습니다.");
     }

@@ -36,3 +36,6 @@ out/
 
 ### VS Code ###
 .vscode/
+/k6/book_record_test.js
+/k6/scenario_test.js
+/k6/single_api_test.js
