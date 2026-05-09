@@ -57,7 +57,7 @@ server:
   tomcat:
     mbeanregistry:
       enabled: true
-      
+
 ---
 #local
 spring:
@@ -93,7 +93,38 @@ logging:
   level:
     org.hibernate.SQL: debug
     org.hibernate.type.descriptor.sql.BasicBinder: trace
+
 ---
+### dev_test
+spring:
+  config:
+    activate:
+      on-profile: dev_test
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${DEV_TEST_MYSQL_URL}
+    username: ${DEV_TEST_MYSQL_USER_NAME}
+    password: ${DEV_TEST_MYSQL_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true          # 추가
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+
+server:
+  port: 8083
+
+jwt:
+  access:
+    secret:
+      key: ${JWT_TOKEN_ACCESS_SECRET_KEY_DEV}
+  password:
+    secret:
+      key: ${JWT_TOKEN_PASSWORD_SECRET_KEY_DEV}
+---
+
 ###dev
 spring:
   config:

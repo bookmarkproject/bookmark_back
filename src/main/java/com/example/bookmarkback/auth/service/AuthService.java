@@ -1,5 +1,6 @@
 package com.example.bookmarkback.auth.service;
 
+import com.example.bookmarkback.auth.constant.AuthConstant;
 import com.example.bookmarkback.auth.dto.ChangePasswordRequest;
 import com.example.bookmarkback.auth.dto.FindEmailRequest;
 import com.example.bookmarkback.auth.dto.LoginRequest;
@@ -37,7 +38,7 @@ public class AuthService {
     private final PasswordChangeJwtUtils passwordChangeJwtUtils;
     private final RefreshTokenRepository refreshTokenRepository;
 
-    private static final Long REFRESH_TOKEN_DURATION = 14L;
+    private static final Integer REFRESH_TOKEN_DURATION = AuthConstant.REFRESH_TOKEN_TTL / (60 * 60 * 24);
 
     @Autowired
     public AuthService(MemberRepository memberRepository, PasswordEncoder passwordEncoder,
@@ -119,8 +120,7 @@ public class AuthService {
     }
 
     @Transactional
-    public RefreshTokenResponse refreshToken(@Valid RefreshTokenRequest refreshTokenRequest) {
-        String refreshToken = refreshTokenRequest.refreshToken();
+    public RefreshTokenResponse refreshToken(String refreshToken) {
         RefreshToken foundToken = refreshTokenRepository.findByToken(refreshToken).
                 orElseThrow(() -> new BadRequestException("RefreshToken이 존재하지 않습니다."));
         if (foundToken.getExpiredAt().isBefore(LocalDateTime.now())) {

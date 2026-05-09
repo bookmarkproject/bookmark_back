@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
-@Order(2)
+@Order(3)
 @Slf4j
 public class AuthenticationFilter extends OncePerRequestFilter {
 

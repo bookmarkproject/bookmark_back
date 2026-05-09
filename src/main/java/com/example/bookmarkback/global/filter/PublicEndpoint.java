@@ -8,6 +8,7 @@ import org.springframework.util.AntPathMatcher;
 
 public enum PublicEndpoint {
     MailPostEndpoint(HttpMethod.POST, "/mail/**"),
+    OptionsEndpoint(HttpMethod.OPTIONS, "/**"),
     AuthPostEndpoint(HttpMethod.POST, "/auth/**"),
     AuthGetEndpoint(HttpMethod.GET, "/auth/**"),
     PrometheusGetEndPoint(HttpMethod.GET, "/actuator/prometheus"),
