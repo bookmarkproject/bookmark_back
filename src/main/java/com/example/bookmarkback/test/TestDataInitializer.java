@@ -43,6 +43,11 @@ public class TestDataInitializer implements ApplicationRunner {
     private static final int  LOGS_PER_RECORD        = 10;    // BookLog    총 25,000건
     private static final int  CHUNK_SIZE             = 1_000;
 
+    // 추가 150명 설정
+    private static final int  EXTRA_MEMBER_COUNT     = 150;
+    private static final int  EXTRA_MEMBER_START     = MEMBER_COUNT + 1;                              // 51
+    private static final long EXTRA_MEMBER_BOOK_START = (long) BOOKS_PER_MEMBER * MEMBER_COUNT + 1;  // 2501
+
     // 직접 가입한 계정 전용 설정
     private static final long MEMBER_51_ID           = 51L;
     private static final int  MEMBER_51_RECORD_COUNT = 200;   // N+1 재현: 조회 시 201 쿼리 발생
@@ -51,40 +56,96 @@ public class TestDataInitializer implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         boolean needsMainData     = memberRepository.count() < MEMBER_COUNT;
+        boolean needsExtraData    = !memberRepository.existsByEmail("testuser" + (MEMBER_COUNT + EXTRA_MEMBER_COUNT) + "@test.com");
         boolean needsMember51Data = !bookRecordRepository.existsByMemberId(MEMBER_51_ID);
 
-        if (!needsMainData && !needsMember51Data) {
+        if (!needsMainData && !needsExtraData && !needsMember51Data) {
             log.info("[TestDataInitializer] 데이터가 이미 존재합니다. 건너뜁니다.");
             return;
         }
 
-        if (needsMainData) {
-            log.info("[TestDataInitializer] 기본 더미 데이터 생성 시작");
-            long start = System.currentTimeMillis();
-
+        if (needsMainData || needsExtraData) {
             String encodedPw = new BCryptPasswordEncoder().encode("Test1234!");
 
-            List<Member> savedMembers = memberRepository.saveAll(buildMembers(encodedPw));
-            log.info("  Member     {}명 완료", savedMembers.size());
+            if (needsMainData) {
+                log.info("[TestDataInitializer] 기본 더미 데이터 생성 시작");
+                long start = System.currentTimeMillis();
 
-            List<Book> savedBooks = saveInChunks(bookRepository, buildBooks());
-            log.info("  Book     {}권 완료", savedBooks.size());
+                List<Member> savedMembers = memberRepository.saveAll(buildMembers(encodedPw));
+                log.info("  Member     {}명 완료", savedMembers.size());
 
-            List<BookRecord> savedRecords = saveInChunks(bookRecordRepository, buildBookRecords(savedMembers, savedBooks));
-            log.info("  BookRecord {}건 완료", savedRecords.size());
+                List<Book> savedBooks = saveInChunks(bookRepository, buildBooks());
+                log.info("  Book     {}권 완료", savedBooks.size());
 
-            List<BookLog> savedLogs = saveInChunks(bookLogRepository, buildBookLogs(savedRecords));
-            log.info("  BookLog  {}건 완료", savedLogs.size());
+                List<BookRecord> savedRecords = saveInChunks(bookRecordRepository, buildBookRecords(savedMembers, savedBooks));
+                log.info("  BookRecord {}건 완료", savedRecords.size());
 
-            saveInChunks(bookLogQuestionRepository, buildBookLogQuestions(savedLogs));
-            log.info("  BookLogQuestion {}건 완료", savedLogs.size() * 2);
+                List<BookLog> savedLogs = saveInChunks(bookLogRepository, buildBookLogs(savedRecords));
+                log.info("  BookLog  {}건 완료", savedLogs.size());
 
-            log.info("[TestDataInitializer] 기본 더미 데이터 완료 ({}ms)", System.currentTimeMillis() - start);
+                saveInChunks(bookLogQuestionRepository, buildBookLogQuestions(savedLogs));
+                log.info("  BookLogQuestion {}건 완료", savedLogs.size() * 2);
+
+                log.info("[TestDataInitializer] 기본 더미 데이터 완료 ({}ms)", System.currentTimeMillis() - start);
+            }
+
+            if (needsExtraData) {
+                insertExtraMembers(encodedPw);
+            }
         }
 
         if (needsMember51Data) {
             insertDataForMember51();
         }
+    }
+
+    private void insertExtraMembers(String encodedPw) {
+        log.info("[TestDataInitializer] 추가 멤버 {}~{}번 데이터 생성 시작",
+                EXTRA_MEMBER_START, MEMBER_COUNT + EXTRA_MEMBER_COUNT);
+        long start = System.currentTimeMillis();
+
+        List<Member> members = new ArrayList<>(EXTRA_MEMBER_COUNT);
+        for (int i = EXTRA_MEMBER_START; i <= MEMBER_COUNT + EXTRA_MEMBER_COUNT; i++) {
+            members.add(new Member(
+                    "testuser" + i + "@test.com",
+                    encodedPw,
+                    "테스트유저" + i,
+                    "닉네임" + i,
+                    i % 2 == 0 ? "남자" : "여자",
+                    String.format("0100%07d", i),
+                    LocalDate.now().minusYears(20 + i % 15),
+                    null,
+                    LocalDateTime.now().minusHours(i)
+            ));
+        }
+        List<Member> savedMembers = memberRepository.saveAll(members);
+        log.info("  Member {}명 완료", savedMembers.size());
+
+        List<BookRecord> records = new ArrayList<>(EXTRA_MEMBER_COUNT * BOOKS_PER_MEMBER);
+        for (int m = 0; m < savedMembers.size(); m++) {
+            for (int b = 0; b < BOOKS_PER_MEMBER; b++) {
+                long bookId = EXTRA_MEMBER_BOOK_START + (long) m * BOOKS_PER_MEMBER + b;
+                Book book = bookRepository.getReferenceById(bookId);
+                boolean isDone = (b + 1) % 5 == 0;
+                records.add(new BookRecord(
+                        savedMembers.get(m),
+                        book,
+                        isDone ? 300L : (long) (b * 13 % 290 + 10),
+                        (long) ((b + 1) * 30),
+                        isDone ? RecordStatus.DONE : RecordStatus.READING
+                ));
+            }
+        }
+        List<BookRecord> savedRecords = saveInChunks(bookRecordRepository, records);
+        log.info("  BookRecord {}건 완료", savedRecords.size());
+
+        List<BookLog> savedLogs = saveInChunks(bookLogRepository, buildBookLogs(savedRecords));
+        log.info("  BookLog {}건 완료", savedLogs.size());
+
+        saveInChunks(bookLogQuestionRepository, buildBookLogQuestions(savedLogs));
+        log.info("  BookLogQuestion {}건 완료", savedLogs.size() * 2);
+
+        log.info("[TestDataInitializer] 추가 멤버 완료 ({}ms)", System.currentTimeMillis() - start);
     }
 
     private void insertDataForMember51() {
