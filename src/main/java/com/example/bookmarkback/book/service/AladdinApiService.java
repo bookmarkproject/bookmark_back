@@ -29,13 +29,15 @@ public class AladdinApiService {
         Map<String, Object> baseParameter = getBaseParameter();
         baseParameter.putAll(parameters);
 
-        String baseUrl = "http://www.aladin.co.kr/ttb/api/ItemList.aspx?";
+        String baseUrl = "https://www.aladin.co.kr/ttb/api/ItemList.aspx?";
         StringJoiner sj = new StringJoiner("&");
         for (Map.Entry<String, Object> param : baseParameter.entrySet()) {
             sj.add(URLEncoder.encode(param.getKey(), StandardCharsets.UTF_8) + "=" +
                     URLEncoder.encode(String.valueOf(param.getValue()), StandardCharsets.UTF_8));
         }
         String requestUrl = baseUrl + sj.toString();
+
+        log.info("URL : {}",requestUrl);
 
         return restClient.get()
                 .uri(requestUrl)
@@ -47,7 +49,7 @@ public class AladdinApiService {
         Map<String, Object> baseParameter = getBaseParameter();
         baseParameter.putAll(parameters);
 
-        String baseUrl = "http://www.aladin.co.kr/ttb/api/ItemSearch.aspx?";
+        String baseUrl = "https://www.aladin.co.kr/ttb/api/ItemSearch.aspx?";
         StringJoiner sj = new StringJoiner("&");
         for (Map.Entry<String, Object> param : baseParameter.entrySet()) {
             sj.add(URLEncoder.encode(param.getKey(), StandardCharsets.UTF_8).replace("+", "%20") + "=" +
@@ -67,7 +69,7 @@ public class AladdinApiService {
         Map<String, Object> baseParameter = getBaseParameter();
         baseParameter.putAll(parameters);
 
-        String baseUrl = "http://www.aladin.co.kr/ttb/api/ItemLookUp.aspx?";
+        String baseUrl = "https://www.aladin.co.kr/ttb/api/ItemLookUp.aspx?";
         StringJoiner sj = new StringJoiner("&");
         for (Map.Entry<String, Object> param : baseParameter.entrySet()) {
             sj.add(URLEncoder.encode(param.getKey(), StandardCharsets.UTF_8) + "=" +
