@@ -49,6 +49,9 @@ public class BookLogService {
     @Transactional
     public BookLogResponse saveBookLog(BookLogRequest bookLogRequest, MemberAuth memberAuth) {
         BookRecord record = findBookRecord(bookLogRequest.bookRecordId());
+        if (!record.getMember().getId().equals(memberAuth.memberId())) {
+            throw new ForbiddenException("다른 사용자의 독서 기록에 접근할 수 없습니다.");
+        }
         updateRecord(record, bookLogRequest);
         BookLog bookLog = bookLogRequest.toBookLog(record);
         bookLogRepository.save(bookLog);
@@ -57,8 +60,11 @@ public class BookLogService {
     }
 
     @Transactional
-    public BookLogResponse saveOverBookLog(@Valid BookLogOverRequest bookLogOverRequest) {
+    public BookLogResponse saveOverBookLog(@Valid BookLogOverRequest bookLogOverRequest, MemberAuth memberAuth) {
         BookRecord record = findBookRecord(bookLogOverRequest.bookRecordId());
+        if (!record.getMember().getId().equals(memberAuth.memberId())) {
+            throw new ForbiddenException("다른 사용자의 독서 기록에 접근할 수 없습니다.");
+        }
         BookLog bookLog = bookLogOverRequest.toBookLog(record);
         bookLogRepository.save(bookLog);
         saveBookLogOverQuestions(bookLogOverRequest, bookLog);

@@ -39,8 +39,8 @@ public class BookLogController {
     }
 
     @PostMapping("/over")
-    public ResponseEntity<BookLogResponse> saveOverBookLog(@Valid @RequestBody BookLogOverRequest bookLogOverRequest) {
-        BookLogResponse response = bookLogService.saveOverBookLog(bookLogOverRequest);
+    public ResponseEntity<BookLogResponse> saveOverBookLog(@Valid @RequestBody BookLogOverRequest bookLogOverRequest, MemberAuth memberAuth) {
+        BookLogResponse response = bookLogService.saveOverBookLog(bookLogOverRequest, memberAuth);
         return ResponseEntity.ok(response);
     }
 }
