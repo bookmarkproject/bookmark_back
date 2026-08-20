@@ -37,8 +37,6 @@ public class AladdinApiService {
         }
         String requestUrl = baseUrl + sj.toString();
 
-        log.info("URL : {}",requestUrl);
-
         return restClient.get()
                 .uri(requestUrl)
                 .retrieve()
