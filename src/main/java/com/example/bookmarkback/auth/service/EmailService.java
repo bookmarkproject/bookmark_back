@@ -11,6 +11,8 @@ import com.example.bookmarkback.member.entity.Member;
 import com.example.bookmarkback.member.repository.MemberRepository;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -101,13 +103,16 @@ public class EmailService {
     private Map<String, String> makeMessageForm(String toEmail) {
         Map<String, String> mailInfos = new HashMap<>();
 
-        Random r = new Random();
-        String authNumber;
-        String randomNumber = "";
-        for (int i = 0; i < 6; i++) {
-            randomNumber += Integer.toString(r.nextInt(10));
-        }
-        authNumber = randomNumber;
+//        Random r = new Random();
+        final SecureRandom RANDOM = new SecureRandom();
+
+        String authNumber = String.valueOf(RANDOM.nextInt(100_000, 1_000_000));
+//        String randomNumber = "";
+//        for (int i = 0; i < 6; i++) {
+//            randomNumber += Integer.toString(r.nextInt(10));
+//        }
+
+//        authNumber = randomNumber;
 
         String title = "회원 가입 인증 이메일 입니다.";
         String content =
