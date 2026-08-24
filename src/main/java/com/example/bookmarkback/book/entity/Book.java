@@ -58,7 +58,7 @@ public class Book extends BaseEntity {
     @Column(nullable = false)
     private String contents;
 
-    @Column(nullable = false)
+    @Column
     private Long page;
 
     @Column(nullable = false)
@@ -67,6 +67,6 @@ public class Book extends BaseEntity {
     @Column(nullable = false)
     private String isbn;
 
-    @Column(nullable = false)
+    @Column
     private Double rating;
 }
