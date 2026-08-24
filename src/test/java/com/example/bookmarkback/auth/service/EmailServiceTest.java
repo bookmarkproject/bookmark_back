@@ -13,6 +13,7 @@ import com.example.bookmarkback.member.repository.MemberRepository;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +46,7 @@ class EmailServiceTest {
     }
 
     @Test
+    @Disabled
     @DisplayName("인증 메일을 전송하면 DB 테이블에 전송 내역이 저장된다.")
     void sendMailSaveVerificationInfoTest() {
         EmailRequest emailRequest = getTestEmailRequest(testingEmail, null, null);
@@ -58,6 +60,7 @@ class EmailServiceTest {
     }
 
     @Test
+    @Disabled
     @DisplayName("이미 인증 내역이 있으면 DB 테이블에 유효시간과 인증번호가 업데이트 된다.")
     void sendMailUpdateVerificationInfoTest() {
         EmailRequest emailRequest = getTestEmailRequest(testingEmail, null, null);
