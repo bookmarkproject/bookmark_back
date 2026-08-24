@@ -227,7 +227,7 @@ class BookLogServiceTest {
         List<Book> books = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
             books.add(new Book("까미" + i, "김춘수" + i, "조조출판사", LocalDate.of(2022, 7, 28), "이것은 까미" + i + "의 책입니다.", 361L,
-                    "/s", "1241543", 4.5));
+                    "/s", "1241543" + i, 4.5));
         }
         return books;
     }

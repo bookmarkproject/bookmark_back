@@ -82,7 +82,13 @@ public class BookService {
         return result;
     }
 
+    @Transactional
     public Book saveBook(BookRecordRequest bookRecordRequest) throws Exception {
+        Book existBook = bookRepository.findByIsbn(bookRecordRequest.isbn()).orElse(null);
+        if (existBook != null) {
+            return existBook;
+        }
+
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("itemIdType", "ISBN13");
         parameters.put("optResult", "ratinginfo");
