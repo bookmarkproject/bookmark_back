@@ -2,6 +2,7 @@ package com.example.bookmarkback.global.filter;
 
 import com.example.bookmarkback.auth.infra.JwtUtils;
 import com.example.bookmarkback.global.dto.ErrorResponse;
+import com.example.bookmarkback.global.exception.UnauthorizedException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -47,13 +48,19 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             request.setAttribute(JwtUtils.JWT_ROLE_KEY, memberData.get(JwtUtils.JWT_ROLE_KEY));
             log.info("[요청 멤버 ID] : {}", request.getAttribute(JwtUtils.JWT_MEMBER_ID_KEY));
             MDC.put("userId", request.getAttribute(JwtUtils.JWT_MEMBER_ID_KEY).toString());
-            filterChain.doFilter(request, response);
-        } catch (Exception e) {
+        } catch (UnauthorizedException e) {
             response.setStatus(HttpStatus.UNAUTHORIZED.value());
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.getWriter()
                     .write(objectMapper.writeValueAsString(new ErrorResponse(e.getMessage())));
+            return;
+        }
+
+        try {
+            filterChain.doFilter(request, response);
+        } finally {
+            MDC.remove("userId");
         }
     }
 
