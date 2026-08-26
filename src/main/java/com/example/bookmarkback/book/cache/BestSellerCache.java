@@ -27,7 +27,7 @@ public class BestSellerCache {
         updateBestsellers();
     }
 
-    // 1시간마다 실행 (3600000 ms)
+    // 24시간마다 실행 (3600000 ms)
     @Scheduled(fixedRate = 1000 * 60 * 60 * 24)
     public void updateBestsellers() throws Exception {
         this.bestsellerList = bookService.getBestSellers();
